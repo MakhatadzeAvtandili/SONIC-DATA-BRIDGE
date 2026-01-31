@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sonic Data Bridge | Ultrasonic Modem</title>
+    <style>
+      :root {
+        --bg-color: #0d1117;
+        --panel-bg: #161b22;
+        --text-main: #c9d1d9;
+        --accent: #58a6ff;
+        --bit-0: #ff7b72; /* Red for 0 */
+        --bit-1: #3fb950; /* Green for 1 */
+        --start: #d29922; /* Yellow for Start */
+        --border: #30363d;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        font-family: "Courier New", Courier, monospace;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* --- Header & Canvas --- */
+      header {
+        padding: 10px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--panel-bg);
+      }
+
+      canvas {
+        width: 100%;
+        height: 150px;
+        background: #000;
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* --- Main Layout --- */
+      .container {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+      }
+
+      .panel {
+        flex: 1;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+      }
+
+      .panel.transmitter {
+        border-bottom: 1px solid var(--border);
+      }
+      .panel h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: var(--accent);
+        opacity: 0.8;
+      }
+
+      /* --- Controls --- */
+      textarea,
+      input {
+        background: #0d1117;
+        border: 1px solid var(--border);
+        color: var(--text-main);
+        padding: 10px;
+        font-family: inherit;
+        resize: none;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      button {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-weight: bold;
+        font-family: inherit;
+        text-transform: uppercase;
+      }
+      button:disabled {
+        background: var(--border);
+        cursor: not-allowed;
+      }
+
+      /* --- Indicators --- */
+      .indicators {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 10px;
+      }
+      .led {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #333;
+        border: 1px solid #555;
+        display: inline-block;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        transition: background 0.1s;
+      }
+      .led-label {
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      /* Active States */
+      .led.active-0 {
+        background: var(--bit-0);
+        box-shadow: 0 0 10px var(--bit-0);
+      }
+      .led.active-1 {
+        background: var(--bit-1);
+        box-shadow: 0 0 10px var(--bit-1);
+      }
+      .led.active-start {
+        background: var(--start);
+        box-shadow: 0 0 10px var(--start);
+      }
+
+      #log {
+        flex: 1;
+        background: #000;
+        padding: 10px;
+        border: 1px solid var(--border);
+        overflow-y: auto;
+        white-space: pre-wrap;
+        color: #3fb950;
+      }
+
+      /* --- Overlay for Audio Init --- */
+      #overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(13, 17, 23, 0.95);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+      #init-btn {
+        font-size: 1.5rem;
+        padding: 20px 40px;
+        border: 2px solid var(--accent);
+        background: transparent;
+        color: var(--accent);
+      }
+      #init-btn:hover {
+        background: var(--accent);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="overlay">
+      <button id="init-btn">INITIALIZE AUDIO ENGINE</button>
+    </div>
+
+    <header>
+      <div>
+        SONIC DATA BRIDGE
+        <span style="font-size: 0.8em; opacity: 0.6">// FSK MODEM</span>
+      </div>
+      <div id="status">Status: Standby</div>
+    </header>
+
+    <canvas id="scope"></canvas>
+
+    <div class="container">
+      <div class="panel transmitter">
+        <h2>TRANSMITTER (TX)</h2>
+        <textarea
+          id="tx-input"
+          rows="2"
+          placeholder="Enter text to transmit..."
+        ></textarea>
+        <button id="btn-send">TRANSMIT DATA</button>
+        <div style="font-size: 0.8rem; opacity: 0.7">
+          Bit 0: 17.5kHz | Bit 1: 18.5kHz | Start: 19kHz
+        </div>
+      </div>
+
+      <div class="panel receiver">
+        <h2>RECEIVER (RX)</h2>
+        <div class="indicators">
+          <div class="led-label">
+            <span id="led-start" class="led"></span> 19k (SYNC)
+          </div>
+          <div class="led-label"><span id="led-0" class="led"></span> '0'</div>
+          <div class="led-label"><span id="led-1" class="led"></span> '1'</div>
+        </div>
+        <div id="log">Waiting for signal...</div>
+      </div>
+    </div>
+
+    <script>
+      // --- CONFIGURATION ---
+      const FREQ_0 = 17500;
+      const FREQ_1 = 18500;
+      const FREQ_START = 19000;
+      const BIT_RATE = 100; // ms per bit
+      const START_DURATION = 300; // ms for start tone
+      const THRESHOLD = -60; // dB threshold for detection
+
+      // --- GLOBAL STATE ---
+      let audioCtx;
+      let analyser;
+      let microphone;
+      let isReceiving = false;
+      let receivedBits = "";
+
+      // DOM Elements
+      const overlay = document.getElementById("overlay");
+      const statusEl = document.getElementById("status");
+      const canvas = document.getElementById("scope");
+      const ctx = canvas.getContext("2d");
+      const logEl = document.getElementById("log");
+      const ledStart = document.getElementById("led-start");
+      const led0 = document.getElementById("led-0");
+      const led1 = document.getElementById("led-1");
+
+      // --- INITIALIZATION ---
+      document
+        .getElementById("init-btn")
+        .addEventListener("click", async () => {
+          try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+            // Request Mic Access immediately
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: true,
+            });
+            microphone = audioCtx.createMediaStreamSource(stream);
+            analyser = audioCtx.createAnalyser();
+
+            // High FFT size for better frequency resolution at high freqs
+            analyser.fftSize = 2048;
+            analyser.smoothingTimeConstant = 0.2;
+
+            microphone.connect(analyser);
+
+            overlay.style.display = "none";
+            statusEl.innerText = "Status: Audio Engine Active";
+
+            // Start Visualizer & Listener Loop
+            drawVisualizer();
+            listenLoop();
+          } catch (e) {
+            alert("Microphone access is required for the Receiver to work!");
+            console.error(e);
+          }
+        });
+
+      // --- TRANSMITTER LOGIC ---
+
+      // Convert string to binary string
+      function textToBinary(text) {
+        return text
+          .split("")
+          .map((char) => {
+            return char.charCodeAt(0).toString(2).padStart(8, "0");
+          })
+          .join("");
+      }
+
+      // Play a single tone
+      function playTone(freq, duration) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+          0.01,
+          audioCtx.currentTime + duration / 1000,
+        );
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration / 1000);
+      }
+
+      async function transmit(text) {
+        const binary = textToBinary(text);
+        statusEl.innerText = `Transmitting: ${binary.length} bits...`;
+        document.getElementById("btn-send").disabled = true;
+
+        // 1. Play Start Sequence
+        playTone(FREQ_START, START_DURATION);
+        await new Promise((r) => setTimeout(r, START_DURATION));
+
+        // 2. Play Bits
+        for (let bit of binary) {
+          const freq = bit === "1" ? FREQ_1 : FREQ_0;
+          playTone(freq, BIT_RATE);
+
+          // Visual feedback on TX side
+          led0.className = bit === "0" ? "led active-0" : "led";
+          led1.className = bit === "1" ? "led active-1" : "led";
+
+          await new Promise((r) => setTimeout(r, BIT_RATE));
+        }
+
+        // Reset UI
+        led0.className = "led";
+        led1.className = "led";
+        statusEl.innerText = "Status: Transmission Complete";
+        document.getElementById("btn-send").disabled = false;
+      }
+
+      document.getElementById("btn-send").addEventListener("click", () => {
+        const text = document.getElementById("tx-input").value;
+        if (!text) return;
+        if (!audioCtx) return alert("Please Initialize Audio First");
+        transmit(text);
+      });
+
+      // --- RECEIVER LOGIC ---
+
+      function getFrequencyValue(freq) {
+        const nyquist = audioCtx.sampleRate / 2;
+        const index = Math.round((freq / nyquist) * analyser.frequencyBinCount);
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(dataArray);
+        return dataArray[index];
+      }
+
+      // Helper to convert dBFS
+      function getDb(value) {
+        return 20 * Math.log10(value / 255);
+      }
+
+      async function listenLoop() {
+        if (!audioCtx) return;
+
+        // Check for Start Signal (19kHz)
+        const startVal = getFrequencyValue(FREQ_START);
+
+        // Visual feedback for start
+        if (startVal > 50) ledStart.classList.add("active-start");
+        else ledStart.classList.remove("active-start");
+
+        // Trigger reception if Start Tone is loud and we aren't already receiving
+        if (startVal > 100 && !isReceiving) {
+          startReception();
+        }
+
+        requestAnimationFrame(listenLoop);
+      }
+
+      async function startReception() {
+        isReceiving = true;
+        receivedBits = "";
+        statusEl.innerText = "Status: Receiving Data...";
+        logEl.innerText = "Detected Start Sequence...\n";
+
+        // Wait for the Start Tone to finish + half a bit (to sample in the middle of the bit)
+        // Wait 300ms (start) + 50ms (half bit)
+        await new Promise((r) => setTimeout(r, START_DURATION + BIT_RATE / 2));
+
+        // Sampling Loop
+        const sampler = setInterval(() => {
+          const val0 = getFrequencyValue(FREQ_0);
+          const val1 = getFrequencyValue(FREQ_1);
+
+          // Simple voting logic
+          let detectedBit = null;
+
+          // Visuals
+          led0.className = "led";
+          led1.className = "led";
+
+          // Threshold check (approx noise floor)
+          if (val0 > 30 || val1 > 30) {
+            if (val0 > val1) {
+              detectedBit = "0";
+              led0.classList.add("active-0");
+            } else {
+              detectedBit = "1";
+              led1.classList.add("active-1");
+            }
+            receivedBits += detectedBit;
+            logEl.innerText = `Binary: ${receivedBits}`;
+          } else {
+            // Silence detected - End of Transmission
+            clearInterval(sampler);
+            finishReception();
+          }
+        }, BIT_RATE);
+      }
+
+      function finishReception() {
+        isReceiving = false;
+        led0.className = "led";
+        led1.className = "led";
+
+        // Decode Binary to Text
+        let text = "";
+        for (let i = 0; i < receivedBits.length; i += 8) {
+          const byte = receivedBits.slice(i, i + 8);
+          if (byte.length === 8) {
+            text += String.fromCharCode(parseInt(byte, 2));
+          }
+        }
+
+        logEl.innerText += `\n\nDECODED MESSAGE:\n${text}`;
+        statusEl.innerText = "Status: Standby";
+      }
+
+      // --- VISUALIZER ---
+      function drawVisualizer() {
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function draw() {
+          requestAnimationFrame(draw);
+          analyser.getByteFrequencyData(dataArray);
+
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const barWidth = (canvas.width / bufferLength) * 2.5;
+          let x = 0;
+
+          for (let i = 0; i < bufferLength; i++) {
+            const barHeight = dataArray[i] / 2;
+
+            // Color based on frequency
+            // High freqs (our data) are to the right
+            let r = 50;
+            let g = 50 + (i / bufferLength) * 200;
+            let b = 255;
+
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+
+            x += barWidth + 1;
+          }
+        }
+        draw();
+      }
+    </script>
+  </body>
+</html>
