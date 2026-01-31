@@ -1,193 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="ka">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sonic Data Bridge V2 | Robust Modem</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Sonic Bridge | Georgian Support</title>
     <style>
       :root {
-        --bg: #0a0a0a;
-        --panel: #141414;
-        --text: #00ff41; /* Hacker Green */
-        --accent: #008f11;
-        --off: #333;
-        --on-0: #ff3333;
-        --on-1: #33cc33;
-        --on-start: #ffff33;
+        --bg: #121212;
+        --panel: #1e1e1e;
+        --text: #e0e0e0;
+        --accent: #00e676; /* Bright Green */
+        --border: #333;
+        --led-off: #37474f;
+        --led-on-0: #ff5252;
+        --led-on-1: #448aff;
+        --led-start: #ffab00;
+      }
+
+      * {
+        box-sizing: border-box;
       }
 
       body {
         background-color: var(--bg);
         color: var(--text);
-        font-family: "Courier New", Courier, monospace;
+        font-family:
+          "Helvetica Neue", Arial, sans-serif; /* Better for Georgian */
         margin: 0;
         display: flex;
         flex-direction: column;
-        height: 100vh;
-        overflow: hidden;
+        height: 100vh; /* Full viewport height */
+        overflow: hidden; /* Prevent body scroll, handle inside */
       }
 
-      /* --- Header --- */
-      header {
-        padding: 15px;
-        background: var(--panel);
-        border-bottom: 2px solid var(--accent);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: 1.2rem;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-      }
-
-      /* --- Visualizer --- */
-      #scope-container {
-        position: relative;
-        height: 120px;
-        background: #000;
-        border-bottom: 1px solid #333;
-      }
-      canvas {
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-      #signal-meter {
-        position: absolute;
-        bottom: 5px;
-        left: 10px;
-        background: rgba(0, 0, 0, 0.7);
-        padding: 2px 5px;
-        font-size: 0.7rem;
-        color: #fff;
-      }
-
-      /* --- Main Layout --- */
-      .main {
-        display: flex;
-        flex: 1;
-        flex-direction: column; /* Mobile first */
-      }
-      @media (min-width: 768px) {
-        .main {
-          flex-direction: row;
-        }
-      }
-
-      .panel {
-        flex: 1;
-        padding: 20px;
-        border: 1px solid #222;
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-      }
-
-      /* --- Controls --- */
-      .control-group {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        padding: 10px;
-        background: #1a1a1a;
-        border: 1px solid #333;
-      }
-
-      label {
-        font-size: 0.8rem;
-        opacity: 0.8;
-      }
-
-      select,
-      input[type="range"] {
-        width: 100%;
-        background: #000;
-        color: var(--text);
-        border: 1px solid var(--accent);
-        padding: 5px;
-      }
-
-      textarea {
-        background: #000;
-        color: var(--text);
-        border: 1px solid #333;
-        padding: 10px;
-        flex: 1;
-        resize: none;
-        font-family: inherit;
-      }
-
-      button {
-        background: var(--accent);
-        color: #000;
-        border: none;
-        padding: 15px;
-        font-weight: bold;
-        cursor: pointer;
-        font-size: 1rem;
-        text-transform: uppercase;
-      }
-      button:hover {
-        background: #00ff41;
-      }
-      button:disabled {
-        background: #333;
-        color: #555;
-        cursor: not-allowed;
-      }
-
-      /* --- LEDs --- */
-      .led-panel {
-        display: flex;
-        justify-content: space-around;
-        padding: 10px;
-        background: #000;
-        border: 1px solid #333;
-      }
-      .led-box {
-        text-align: center;
-      }
-      .led {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: var(--off);
-        margin: 0 auto 5px auto;
-        border: 2px solid #555;
-        transition: all 0.05s;
-      }
-
-      .active-start {
-        background: var(--on-start);
-        box-shadow: 0 0 15px var(--on-start);
-        border-color: #fff;
-      }
-      .active-0 {
-        background: var(--on-0);
-        box-shadow: 0 0 15px var(--on-0);
-        border-color: #fff;
-      }
-      .active-1 {
-        background: var(--on-1);
-        box-shadow: 0 0 15px var(--on-1);
-        border-color: #fff;
-      }
-
-      #log {
-        flex: 1;
-        background: #000;
-        border: 1px solid #333;
-        padding: 10px;
-        overflow-y: auto;
-        font-size: 0.9rem;
-        white-space: pre-wrap;
-      }
-
-      /* --- Overlay --- */
+      /* --- OVERLAY (Click to start) --- */
       #overlay {
         position: fixed;
         top: 0;
@@ -199,95 +48,299 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        z-index: 999;
+        z-index: 1000;
+        text-align: center;
+        padding: 20px;
       }
       #init-btn {
         padding: 20px 40px;
-        border: 2px solid var(--text);
-        background: transparent;
-        color: var(--text);
-        font-size: 1.5rem;
-      }
-      #init-btn:hover {
-        background: var(--text);
+        font-size: 1.2rem;
+        background: var(--accent);
         color: #000;
+        border: none;
+        border-radius: 50px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 0 20px rgba(0, 230, 118, 0.4);
+      }
+
+      /* --- HEADER --- */
+      header {
+        background: var(--panel);
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      #status {
+        font-size: 0.8rem;
+        opacity: 0.8;
+      }
+
+      /* --- VISUALIZER --- */
+      #scope-container {
+        position: relative;
+        height: 100px;
+        background: #000;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #signal-meter {
+        position: absolute;
+        bottom: 5px;
+        left: 5px;
+        font-size: 0.7rem;
+        background: rgba(0, 0, 0, 0.6);
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+
+      /* --- MAIN CONTENT (Scrollable) --- */
+      .main-content {
+        flex: 1;
+        overflow-y: auto; /* Allows scrolling on mobile */
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      /* --- PANELS --- */
+      .panel {
+        background: var(--panel);
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .panel-title {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 8px;
+        margin-bottom: 5px;
+        color: #ccc;
+      }
+
+      /* --- CONTROLS --- */
+      label {
+        font-size: 0.8rem;
+        color: #888;
+        margin-bottom: 2px;
+        display: block;
+      }
+
+      select,
+      input[type="range"] {
+        width: 100%;
+        background: #111;
+        color: #fff;
+        border: 1px solid #444;
+        padding: 8px;
+        border-radius: 4px;
+        margin-bottom: 10px;
+      }
+
+      textarea {
+        width: 100%;
+        background: #111;
+        color: #fff;
+        border: 1px solid #444;
+        padding: 10px;
+        border-radius: 4px;
+        resize: vertical;
+        min-height: 80px;
+        font-family: inherit;
+      }
+
+      button.action-btn {
+        background: var(--accent);
+        color: #000;
+        border: none;
+        padding: 15px;
+        border-radius: 6px;
+        font-weight: bold;
+        text-transform: uppercase;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 5px;
+      }
+      button.action-btn:disabled {
+        background: #444;
+        color: #888;
+      }
+
+      /* --- LED INDICATORS --- */
+      .led-container {
+        display: flex;
+        justify-content: space-around;
+        background: #111;
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 10px;
+      }
+      .led-wrapper {
+        text-align: center;
+      }
+      .led {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--led-off);
+        margin: 0 auto 5px auto;
+        border: 2px solid #555;
+        transition: background 0.05s;
+      }
+      .led-label {
+        font-size: 0.7rem;
+        color: #888;
+      }
+
+      .active-start {
+        background: var(--led-start);
+        box-shadow: 0 0 10px var(--led-start);
+        border-color: #fff;
+      }
+      .active-0 {
+        background: var(--led-on-0);
+        box-shadow: 0 0 10px var(--led-on-0);
+        border-color: #fff;
+      }
+      .active-1 {
+        background: var(--led-on-1);
+        box-shadow: 0 0 10px var(--led-on-1);
+        border-color: #fff;
+      }
+
+      /* --- LOG --- */
+      #log {
+        background: #000;
+        border: 1px solid #333;
+        padding: 10px;
+        border-radius: 4px;
+        height: 150px;
+        overflow-y: auto;
+        font-family: "Courier New", monospace;
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+        color: var(--accent);
       }
     </style>
   </head>
   <body>
     <div id="overlay">
-      <h1 style="margin-bottom: 20px">SONIC DATA BRIDGE</h1>
-      <p style="color: #888; margin-bottom: 30px">
-        Requires Microphone Access & Volume Up
+      <h2 style="margin-bottom: 10px">SONIC DATA BRIDGE</h2>
+      <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 30px">
+        მოწყობილობებს შორის ტექსტის გადაცემა ხმით.<br />
+        მხარს უჭერს ქართულ ენას (UTF-8).
       </p>
-      <button id="init-btn">INITIALIZE SYSTEM</button>
+      <button id="init-btn">სისტემის ჩართვა</button>
     </div>
 
     <header>
       <h1>
-        SONIC MODEM <span style="font-size: 0.5em; opacity: 0.5">v2.0</span>
+        Sonic Modem
+        <span
+          style="
+            font-size: 0.6em;
+            border: 1px solid var(--accent);
+            padding: 2px 4px;
+            border-radius: 4px;
+          "
+          >GE</span
+        >
       </h1>
-      <div id="status">STANDBY</div>
+      <div id="status">OFFLINE</div>
     </header>
 
     <div id="scope-container">
       <canvas id="scope"></canvas>
-      <div id="signal-meter">Input Level: 0%</div>
+      <div id="signal-meter">Input: 0%</div>
     </div>
 
-    <div class="main">
+    <div class="main-content">
       <div class="panel">
-        <h2 style="border-bottom: 1px solid #333; padding-bottom: 5px">
-          TRANSMITTER (TX)
-        </h2>
+        <div class="panel-title">გადამცემი (Transmitter)</div>
 
-        <div class="control-group">
-          <label>Frequency Mode:</label>
-          <select id="freq-mode">
-            <option value="AUDIBLE">AUDIBLE (Test: 1kHz - 2kHz)</option>
-            <option value="ULTRASONIC">
-              ULTRASONIC (Stealth: 17kHz - 18kHz)
-            </option>
-          </select>
-        </div>
+        <label>სიხშირის რეჟიმი:</label>
+        <select id="freq-mode">
+          <option value="AUDIBLE">
+            AUDIBLE (ისმის - 1.5kHz) - ტესტირებისთვის
+          </option>
+          <option value="ULTRASONIC">
+            ULTRASONIC (უხმო - 17.5kHz) - ფარული
+          </option>
+        </select>
 
-        <textarea
-          id="tx-input"
-          rows="3"
-          placeholder="Type message here..."
-        ></textarea>
-        <button id="btn-send">TRANSMIT</button>
+        <textarea id="tx-input" placeholder="აკრიფეთ ტექსტი (ქართულადაც)...">
+გამარჯობა</textarea
+        >
+        <button id="btn-send" class="action-btn">გაგზავნა</button>
       </div>
 
       <div class="panel">
-        <h2 style="border-bottom: 1px solid #333; padding-bottom: 5px">
-          RECEIVER (RX)
-        </h2>
+        <div class="panel-title">მიმღები (Receiver)</div>
 
-        <div class="control-group">
-          <label
-            >Microphone Sensitivity (Threshold):
-            <span id="sens-val">15</span></label
-          >
-          <input type="range" id="sensitivity" min="5" max="100" value="15" />
+        <label>მგრძნობელობა (Sensitivity): <span id="sens-val">12</span></label>
+        <input type="range" id="sensitivity" min="5" max="100" value="12" />
+        <div
+          style="
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: -5px;
+            margin-bottom: 10px;
+          "
+        >
+          დაუწიეთ თუ ხმაურზე რეაგირებს, მოუმატეთ თუ ვერ იჭერს.
         </div>
 
-        <div class="led-panel">
-          <div class="led-box">
+        <div class="led-container">
+          <div class="led-wrapper">
             <div id="led-start" class="led"></div>
-            <span>SYNC</span>
+            <span class="led-label">SYNC</span>
           </div>
-          <div class="led-box">
+          <div class="led-wrapper">
             <div id="led-0" class="led"></div>
-            <span>BIT 0</span>
+            <span class="led-label">BIT 0</span>
           </div>
-          <div class="led-box">
+          <div class="led-wrapper">
             <div id="led-1" class="led"></div>
-            <span>BIT 1</span>
+            <span class="led-label">BIT 1</span>
           </div>
         </div>
 
-        <div id="log">Waiting for signal...</div>
+        <div id="log">სისტემა მზადაა...</div>
+        <button
+          id="clear-log"
+          style="
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-top: 5px;
+            cursor: pointer;
+          "
+        >
+          ლოგის გასუფთავება
+        </button>
       </div>
     </div>
 
@@ -295,104 +348,105 @@
       // --- CONFIGURATION ---
       const MODES = {
         AUDIBLE: {
-          zero: 1500,
-          one: 2500,
-          start: 3500,
+          zero: 1500, // Low pitch
+          one: 2500, // High pitch
+          start: 3500, // Very high pitch for sync
           desc: "Audible",
         },
         ULTRASONIC: {
           zero: 17500,
           one: 18500,
-          start: 19500, // Increased separation
+          start: 19500,
           desc: "Ultrasonic",
         },
       };
 
-      let CURRENT_MODE = MODES.AUDIBLE; // Default to audible for testing
-      const BIT_DURATION = 150; // ms (Slower = More Reliable)
-      const START_DURATION = 400; // ms
+      // Timing Configuration
+      let CURRENT_MODE = MODES.AUDIBLE;
+      const BIT_DURATION = 150; // Milliseconds per bit (Slow is safe)
+      const START_DURATION = 400; // Duration of start tone
 
-      // --- STATE ---
+      // --- GLOBAL VARIABLES ---
       let audioCtx;
       let analyser;
       let microphone;
       let isReceiving = false;
-      let detectionThreshold = 15;
+      let detectionThreshold = 12;
 
-      // DOM
+      // UTF-8 Encoders
+      const textEncoder = new TextEncoder(); // Converts String -> Uint8Array
+      const textDecoder = new TextDecoder(); // Converts Uint8Array -> String
+
+      // DOM Elements
       const overlay = document.getElementById("overlay");
-      const canvas = document.getElementById("scope");
-      const ctx = canvas.getContext("2d");
       const statusEl = document.getElementById("status");
       const logEl = document.getElementById("log");
+      const canvas = document.getElementById("scope");
+      const ctx = canvas.getContext("2d");
+      const signalMeter = document.getElementById("signal-meter");
+
       const ledStart = document.getElementById("led-start");
       const led0 = document.getElementById("led-0");
       const led1 = document.getElementById("led-1");
-      const signalMeter = document.getElementById("signal-meter");
-      const sensitivitySlider = document.getElementById("sensitivity");
-      const sensVal = document.getElementById("sens-val");
-      const freqSelect = document.getElementById("freq-mode");
 
-      // --- SETUP ---
+      // --- INITIALIZATION ---
 
-      // Handle Settings Changes
-      freqSelect.addEventListener("change", (e) => {
-        CURRENT_MODE = MODES[e.target.value];
-        logEl.innerText += `\n[SYS] Switched to ${CURRENT_MODE.desc} Mode.`;
-      });
-
-      sensitivitySlider.addEventListener("input", (e) => {
-        detectionThreshold = parseInt(e.target.value);
-        sensVal.innerText = detectionThreshold;
-      });
-
-      // Initialize Audio
       document
         .getElementById("init-btn")
         .addEventListener("click", async () => {
           try {
-            // 1. Create Context
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-            // 2. Request Mic with FILTERS DISABLED (Crucial for Data)
-            const constraints = {
+            // Important: Disable native audio processing for raw signal
+            const stream = await navigator.mediaDevices.getUserMedia({
               audio: {
                 echoCancellation: false,
                 noiseSuppression: false,
                 autoGainControl: false,
               },
-            };
+            });
 
-            const stream =
-              await navigator.mediaDevices.getUserMedia(constraints);
-
-            // 3. Setup Analyzer
             microphone = audioCtx.createMediaStreamSource(stream);
             analyser = audioCtx.createAnalyser();
-            analyser.fftSize = 2048; // High resolution
-            analyser.smoothingTimeConstant = 0.1; // Fast reaction
+            analyser.fftSize = 2048;
+            analyser.smoothingTimeConstant = 0.1;
             microphone.connect(analyser);
 
-            // 4. Start Loops
             overlay.style.display = "none";
-            statusEl.innerText = "ONLINE";
+            statusEl.innerText = "ONLINE (Listening)";
+            statusEl.style.color = "#00e676";
+
             drawVisualizer();
-            listenForStart();
+            listenLoop(); // Start listening loop
           } catch (e) {
-            alert("Microphone Error: " + e.message);
+            alert("შეცდომა: მიკროფონზე წვდომა აუცილებელია!\n" + e.message);
           }
         });
 
-      // --- TRANSMITTER ---
+      // Settings Listeners
+      document.getElementById("freq-mode").addEventListener("change", (e) => {
+        CURRENT_MODE = MODES[e.target.value];
+        logEl.innerText += `\n> რეჟიმი შეიცვალა: ${CURRENT_MODE.desc}`;
+      });
+
+      document.getElementById("sensitivity").addEventListener("input", (e) => {
+        detectionThreshold = parseInt(e.target.value);
+        document.getElementById("sens-val").innerText = detectionThreshold;
+      });
+
+      document.getElementById("clear-log").addEventListener("click", () => {
+        logEl.innerText = "ლოგი გასუფთავებულია...";
+      });
+
+      // --- TRANSMITTER LOGIC (TEXT -> BYTES -> SOUND) ---
 
       function playTone(freq, duration) {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
 
-        osc.type = "sine";
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
 
-        // Envelope to prevent "clicking"
+        // Clean envelope to avoid "clicks"
         gain.gain.setValueAtTime(0, audioCtx.currentTime);
         gain.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 0.01);
         gain.gain.setValueAtTime(
@@ -411,180 +465,187 @@
         osc.stop(audioCtx.currentTime + duration / 1000);
       }
 
-      function textToBinary(text) {
-        return text
-          .split("")
-          .map((char) => char.charCodeAt(0).toString(2).padStart(8, "0"))
-          .join("");
+      async function transmit(text) {
+        // 1. Encode Text to UTF-8 Bytes (Handling Georgian/Emoji)
+        const bytes = textEncoder.encode(text);
+
+        // 2. Convert Bytes to Binary String
+        let binaryString = "";
+        for (let byte of bytes) {
+          binaryString += byte.toString(2).padStart(8, "0");
+        }
+
+        logEl.innerText += `\n> იგზავნება: "${text}" (${binaryString.length} bits)`;
+        statusEl.innerText = "TRANSMITTING...";
+        document.getElementById("btn-send").disabled = true;
+
+        // 3. Play Start Tone
+        playTone(CURRENT_MODE.start, START_DURATION);
+        ledStart.classList.add("active-start");
+        await sleep(START_DURATION);
+        ledStart.classList.remove("active-start");
+
+        // 4. Play Data Bits
+        for (let bit of binaryString) {
+          const freq = bit === "1" ? CURRENT_MODE.one : CURRENT_MODE.zero;
+          playTone(freq, BIT_DURATION);
+
+          // LED Feedback
+          if (bit === "1") led1.classList.add("active-1");
+          else led0.classList.add("active-0");
+
+          await sleep(BIT_DURATION);
+
+          led1.classList.remove("active-1");
+          led0.classList.remove("active-0");
+        }
+
+        statusEl.innerText = "ONLINE (Listening)";
+        document.getElementById("btn-send").disabled = false;
+        logEl.innerText += `\n> გაიგზავნა.`;
+        logEl.scrollTop = logEl.scrollHeight;
       }
 
-      document
-        .getElementById("btn-send")
-        .addEventListener("click", async () => {
-          const text = document.getElementById("tx-input").value;
-          if (!text || !audioCtx) return;
+      document.getElementById("btn-send").addEventListener("click", () => {
+        const text = document.getElementById("tx-input").value;
+        if (text && audioCtx) transmit(text);
+      });
 
-          const binary = textToBinary(text);
-          const btn = document.getElementById("btn-send");
-          btn.disabled = true;
-          statusEl.innerText = "TRANSMITTING...";
+      // --- RECEIVER LOGIC (SOUND -> BYTES -> TEXT) ---
 
-          // 1. Send Start Tone
-          playTone(CURRENT_MODE.start, START_DURATION);
-
-          // Visual feedback
-          ledStart.classList.add("active-start");
-          await sleep(START_DURATION);
-          ledStart.classList.remove("active-start");
-
-          // 2. Send Bits
-          for (let bit of binary) {
-            const freq = bit === "1" ? CURRENT_MODE.one : CURRENT_MODE.zero;
-            playTone(freq, BIT_DURATION);
-
-            // LED
-            if (bit === "1") led1.classList.add("active-1");
-            else led0.classList.add("active-0");
-
-            await sleep(BIT_DURATION);
-
-            led1.classList.remove("active-1");
-            led0.classList.remove("active-0");
-          }
-
-          statusEl.innerText = "ONLINE";
-          btn.disabled = false;
-        });
-
-      // --- RECEIVER ---
-
-      function getAmplitudeAtFreq(freq) {
+      function getFreqAmplitude(freq) {
         const nyquist = audioCtx.sampleRate / 2;
         const index = Math.round((freq / nyquist) * analyser.frequencyBinCount);
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
-        analyser.getByteFrequencyData(dataArray);
-
-        // Check the specific bin and neighbors (to account for slight offsets)
-        const val = dataArray[index];
-        return val;
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+        return data[index];
       }
 
-      function listenForStart() {
-        if (isReceiving) return;
+      function listenLoop() {
+        if (isReceiving) return; // Don't check for start if already receiving
 
-        const startAmp = getAmplitudeAtFreq(CURRENT_MODE.start);
+        const startAmp = getFreqAmplitude(CURRENT_MODE.start);
 
-        // Visual Debug
+        // Debug Start LED
         if (startAmp > detectionThreshold)
           ledStart.classList.add("active-start");
         else ledStart.classList.remove("active-start");
 
+        // Trigger Reception
         if (startAmp > detectionThreshold * 2) {
-          // Strong Start Signal
-          startReceiving();
+          receiveData();
         }
 
-        requestAnimationFrame(listenForStart);
+        requestAnimationFrame(listenLoop);
       }
 
-      async function startReceiving() {
+      async function receiveData() {
         isReceiving = true;
-        statusEl.innerText = "RECEIVING DATA...";
-        logEl.innerText = ""; // Clear log
-        let rawBits = "";
+        statusEl.innerText = "RECEIVING...";
+        logEl.innerText += "\n> სიგნალი მიღებულია...";
+        let receivedBits = "";
 
-        // Wait for Start Tone to finish + 50% into the first bit
-        // This centers our read point in the middle of the pulse
+        // Sync: Wait for start tone to end + half bit duration
         await sleep(START_DURATION + BIT_DURATION / 2);
 
-        const interval = setInterval(() => {
-          const amp0 = getAmplitudeAtFreq(CURRENT_MODE.zero);
-          const amp1 = getAmplitudeAtFreq(CURRENT_MODE.one);
+        const sampler = setInterval(() => {
+          const amp0 = getFreqAmplitude(CURRENT_MODE.zero);
+          const amp1 = getFreqAmplitude(CURRENT_MODE.one);
 
-          // Noise Check: If both are silent, we are done
+          // Silence Detection (End of Transmission)
           if (amp0 < detectionThreshold && amp1 < detectionThreshold) {
-            clearInterval(interval);
-            decodeMessage(rawBits);
-            isReceiving = false;
-            led0.className = "led";
-            led1.className = "led";
-            listenForStart(); // Go back to waiting
+            clearInterval(sampler);
+            finishReception(receivedBits);
             return;
           }
 
-          // Vote
+          // Bit Decision
           if (amp1 > amp0) {
-            rawBits += "1";
-            led1.classList.add("active-1");
-            led0.classList.remove("active-0");
+            receivedBits += "1";
+            flashLed(led1, "active-1");
           } else {
-            rawBits += "0";
-            led0.classList.add("active-0");
-            led1.classList.remove("active-1");
+            receivedBits += "0";
+            flashLed(led0, "active-0");
           }
-
-          logEl.innerText = "Bits: " + rawBits;
         }, BIT_DURATION);
       }
 
-      function decodeMessage(bits) {
-        let text = "";
+      function finishReception(bits) {
+        isReceiving = false;
+        led0.className = "led";
+        led1.className = "led";
+        ledStart.className = "led";
+
+        // Reconstruct Bytes from Bits
+        const byteArray = [];
         for (let i = 0; i < bits.length; i += 8) {
-          const byte = bits.slice(i, i + 8);
-          if (byte.length === 8) {
-            text += String.fromCharCode(parseInt(byte, 2));
+          const byteStr = bits.slice(i, i + 8);
+          if (byteStr.length === 8) {
+            byteArray.push(parseInt(byteStr, 2));
           }
         }
-        logEl.innerText += `\n\n[DECODED]: ${text}`;
-        statusEl.innerText = "ONLINE";
+
+        // Decode UTF-8 Bytes to String
+        try {
+          const uint8Array = new Uint8Array(byteArray);
+          const decodedText = textDecoder.decode(uint8Array);
+          logEl.innerText += `\n[შეტყობინება]: ${decodedText}\n----------------`;
+        } catch (e) {
+          logEl.innerText += `\n[შეცდომა]: დეკოდირება ვერ მოხერხდა (ხმაური).`;
+        }
+
+        logEl.scrollTop = logEl.scrollHeight;
+        statusEl.innerText = "ONLINE (Listening)";
+        listenLoop(); // Resume listening for next message
       }
 
-      // --- UTILS & VISUALS ---
+      // --- HELPERS ---
 
       function sleep(ms) {
         return new Promise((r) => setTimeout(r, ms));
+      }
+
+      function flashLed(el, cls) {
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 100);
       }
 
       function drawVisualizer() {
         const bufferLength = analyser.frequencyBinCount;
         const dataArray = new Uint8Array(bufferLength);
 
-        function render() {
-          requestAnimationFrame(render);
+        function draw() {
+          requestAnimationFrame(draw);
           analyser.getByteFrequencyData(dataArray);
 
-          // Calculate max volume for signal meter
-          let maxVol = 0;
+          // Meter Logic
+          let maxVal = 0;
           for (let i = 0; i < bufferLength; i++)
-            if (dataArray[i] > maxVol) maxVol = dataArray[i];
-          signalMeter.innerText = `Input Level: ${Math.round((maxVol / 255) * 100)}%`;
+            if (dataArray[i] > maxVal) maxVal = dataArray[i];
+          const pct = Math.round((maxVal / 255) * 100);
+          signalMeter.innerText = `Input: ${pct}%`;
+          signalMeter.style.color =
+            pct > detectionThreshold ? "#00e676" : "#fff";
 
-          // Draw Spectrum
+          // Canvas Draw
           ctx.fillStyle = "#000";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-          const barWidth = (canvas.width / bufferLength) * 2.5; // Zoom in
+          const barWidth = (canvas.width / bufferLength) * 3;
           let x = 0;
 
           for (let i = 0; i < bufferLength; i++) {
-            const barHeight = dataArray[i] / 2;
+            const barHeight = dataArray[i] / 2.5;
 
-            // Color Logic
-            let r = 0,
-              g = 100,
-              b = 0;
-
-            // Highlight our frequencies
-            // (Approximate mapping just for visual effect)
-            // Note: This is purely visual, doesn't affect logic
-            if (barHeight > 10) g = 255;
-
-            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            // Green color palette
+            const g = dataArray[i];
+            ctx.fillStyle = `rgb(0, ${g}, 50)`;
             ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+
             x += barWidth + 1;
           }
         }
-        render();
+        draw();
       }
     </script>
   </body>
